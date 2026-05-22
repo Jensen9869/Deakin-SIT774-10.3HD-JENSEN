@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job map finder</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="profile.css">
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <nav class="navbar navbar-dark top-nav">
+            <div class="container-fluid">
+                <a class="navbar-brand flex-shrink-0" href="index.html">
+                    <img src="logo.png" alt="logo image" width="60" class="rounded">
+                </a>
+                <div class="nav-tagline  d-none d-md-flex">
+                    <span class="nav-title">JobMap</span>
+                    <span class="nav-sub">Find your next opportunity in Melbourne</span>
+                </div>
+
+                <div class="d-md-flex ms-auto align-items-center gap-3">
+                    <button type="button" class="btn btn-sm btn-outline-light"
+                        onclick="window.location.href='index.html'">Map</button>
+                    <button type="button" class="btn btn-sm btn-info">Profile</button>
+                    <button type="button" class="btn btn-sm btn-outline-warning"
+                        onclick="window.location.href='record.html'">History</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="logoutbtn" >Log Out</button>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <div class="container-fluid signup-bg">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-10 signup-form">
+                    <h1 class="signuphead mt-3">Welcome to Job Map</h1>
+                    <div class="row">
+                        <h2 class="fs-5 mt-2">Login account details</h2>
+                        <div class="col-12 col-sm-6">
+                            <label for="emailInput" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="emailInput" placeholder="name@example.com"
+                                readonly>
+                            <p id="checkemail" class="text-danger"></p>
+                        </div>
+                        <!-- <div class="col-12 col-sm-6">
+                            <label for="passwordInput" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="passwordInput">
+                            <small class="text-muted">At least 10 characters, including uppercase, lowercase, and
+                                special character (!@#$%^&*) </small>
+                            <p id="checkpassword" class="text-danger"></p>
+                        </div> -->
+
+                        <h2 class="fs-5 mt-3">Personal Details</h2>
+                        <div class="col-12 col-sm-6">
+                            <label for="firstnameInput" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="firstnameInput">
+                            <p id="check1name" class="text-danger"></p>
+                        </div>
+
+                        <div class="col-12 col-sm-6">
+                            <label for="lastnameInput" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="lastnameInput">
+                            <p id="checkLastname" class="text-danger"></p>
+                        </div>
+
+                        <div class="col-12 col-sm-6 mt-2">
+                            <label for="mobileNoInput" class="form-label">Mobile Number</label>
+                            <input type="tel" class="form-control" id="mobileNoInput" placeholder="+61XXXXXXXXX">
+                            <p id="checkphone" class="text-danger"></p>
+                        </div>
+
+                        <div class="col-12 col-sm-6 mt-2">
+                            <label for="birthdateInput" class="form-label">Birthday</label>
+                            <input type="date" class="form-control" id="birthdateInput">
+                            <p id="checkbirthdate" class="text-danger"></p>
+                        </div>
+
+                        <div class="col-12 mt-2">
+                            <label for="address1Input" class="form-label">Address 1</label>
+                            <input type="text" class="form-control" id="address1Input">
+                            <p id="checkadd" class="text-danger"></p>
+                        </div>
+
+                        <div class="col-12 mt-2">
+                            <label for="address2Input" class="form-label">Address 2</label>
+                            <input type="text" class="form-control" id="address2Input">
+                        </div>
+
+                        <div class="col-12 col-sm-6 mt-2">
+                            <label for="cityInput" class="form-label">City</label>
+                            <input type="text" class="form-control" id="cityInput">
+                            <p id="checkcity" class="text-danger"></p>
+                        </div>
+
+                        <div class="col-6 col-sm-3 mt-2">
+                            <label for="stateInput" class="form-label">State</label>
+                            <select class="form-control" id="stateInput">
+                                <option value="">-- Select State --</option>
+                                <option value="VIC">VIC</option>
+                                <option value="NSW">NSW</option>
+                                <option value="QLD">QLD</option>
+                                <option value="SA">SA</option>
+                                <option value="TAS">TAS</option>
+                                <option value="ACT">ACT</option>
+                                <option value="NT">NT</option>
+                                <option value="WA">WA</option>
+                            </select>
+                            <p id="checkstate" class="text-danger"></p>
+                        </div>
+
+                        <div class="col-6 col-sm-3 mt-2">
+                            <label for="postcodeInput" class="form-label">Postcode</label>
+                            <input type="text" class="form-control" id="postcodeInput">
+                            <p id="checkpostc" class="text-danger"></p>
+                        </div>
+
+                        <div class="col-12 mt-2">
+                            <h2 class="fs-5 mt-2">Career History</h2>
+                            <div class="card">
+                                <label for="j1" class="form-label">Job Title</label>
+                                <input type="text" class="form-control" id="j1">
+
+                                <label for="cname1" class="form-label">Company Name</label>
+                                <input type="text" class="form-control" id="cname1">
+
+                                <div class="row">
+                                    <div class="col-6 col-sm-6 mt-2">
+                                        <label for="sdate1" class="form-label">Start Date</label>
+                                        <input type="date" class="form-control" id="sdate1">
+                                    </div>
+
+                                    <div class="col-6 col-sm-6 mt-2">
+                                        <label for="edate1" class="form-label">End Date</label>
+                                        <input type="date" class="form-control" id="edate1">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mt-4">
+                                <label for="j2" class="form-label">Job Title</label>
+                                <input type="text" class="form-control" id="j2">
+
+                                <label for="cname2" class="form-label">Company Name</label>
+                                <input type="text" class="form-control" id="cname2">
+
+                                <div class="row">
+                                    <div class="col-6 col-sm-6 mt-2">
+                                        <label for="sdate2" class="form-label">Start Date</label>
+                                        <input type="date" class="form-control" id="sdate2">
+                                    </div>
+
+                                    <div class="col-6 col-sm-6 mt-2">
+                                        <label for="edate2" class="form-label">End Date</label>
+                                        <input type="date" class="form-control" id="edate2">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mt-4">
+                                <label for="j3" class="form-label">Job Title</label>
+                                <input type="text" class="form-control" id="j3">
+
+                                <label for="cname3" class="form-label">Company Name</label>
+                                <input type="text" class="form-control" id="cname3">
+
+                                <div class="row">
+                                    <div class="col-6 col-sm-6 mt-2">
+                                        <label for="sdate3" class="form-label">Start Date</label>
+                                        <input type="date" class="form-control" id="sdate3">
+                                    </div>
+
+                                    <div class="col-6 col-sm-6 mt-2">
+                                        <label for="edate3" class="form-label">End Date</label>
+                                        <input type="date" class="form-control" id="edate3">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="container mt-4">
+                            <h2 class="fs-5 mt-2">Education</h2>
+                            <div class="card mt-4">
+                                <label for="course1" class="form-label">Course</label>
+                                <input type="text" class="form-control" id="course1">
+
+                                <label for="ins1" class="form-label">Institution</label>
+                                <input type="text" class="form-control" id="ins1">
+
+                                <div class="col-6 mt-2">
+                                    <label for="fdate1" class="form-label">Finish Date</label>
+                                    <input type="date" class="form-control" id="fdate1">
+                                </div>
+                            </div>
+
+                            <div class="card mt-4">
+                                <label for="course2" class="form-label">Course</label>
+                                <input type="text" class="form-control" id="course2">
+
+                                <label for="ins2" class="form-label">Institution</label>
+                                <input type="text" class="form-control" id="ins2">
+
+                                <div class="col-6 mt-2">
+                                    <label for="fdate2" class="form-label">Finish Date</label>
+                                    <input type="date" class="form-control" id="fdate2">
+                                </div>
+                            </div>
+
+                            <div class="card mt-4">
+                                <label for="course3" class="form-label">Course</label>
+                                <input type="text" class="form-control" id="course3">
+
+                                <label for="ins3" class="form-label">Institution</label>
+                                <input type="text" class="form-control" id="ins3">
+
+                                <div class="col-6 mt-2">
+                                    <label for="fdate3" class="form-label">Finish Date</label>
+                                    <input type="date" class="form-control" id="fdate3">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <button class="btn btn-outline-danger" type="submit" id="submit">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    <footer>
+        <div class="container-fluid p-2 bg-dark text-white text-center">
+            <p class="mb-0"> &copy; 2026 Jensen | SIT774-10.3HD</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('logoutbtn').onclick = () => {
+            fetch('/api/logout', {
+                method: 'POST',
+            })
+                .then(() => window.location.href = 'index.html');
+        };
+
+        fetch('/api/profile')
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) {
+                    alert('Please login first');
+                    window.location.href = 'index.html';
+                    return;
+                }
+                const u = data.user;
+
+                document.getElementById('emailInput').value = u.email || '';
+                document.getElementById('firstnameInput').value = u.firstname || '';
+                document.getElementById('lastnameInput').value = u.lastname || '';
+                document.getElementById('mobileNoInput').value = u.mobile || '';
+                document.getElementById('birthdateInput').value = u.birthdate || '';
+                document.getElementById('address1Input').value = u.address1 || '';
+                document.getElementById('address2Input').value = u.address2 || '';
+                document.getElementById('cityInput').value = u.city || '';
+                document.getElementById('stateInput').value = u.state || '';
+                document.getElementById('postcodeInput').value = u.postcode || '';
+                document.getElementById('j1').value = u.j1 || '';
+                document.getElementById('cname1').value = u.cname1 || '';
+                document.getElementById('sdate1').value = u.sdate1 || '';
+                document.getElementById('edate1').value = u.edate1 || '';
+                document.getElementById('j2').value = u.j2 || '';
+                document.getElementById('cname2').value = u.cname2 || '';
+                document.getElementById('sdate2').value = u.sdate2 || '';
+                document.getElementById('edate2').value = u.edate2 || '';
+                document.getElementById('j3').value = u.j3 || '';
+                document.getElementById('cname3').value = u.cname3 || '';
+                document.getElementById('sdate3').value = u.sdate3 || '';
+                document.getElementById('edate3').value = u.edate3 || '';
+                document.getElementById('course1').value = u.course1 || '';
+                document.getElementById('ins1').value = u.ins1 || '';
+                document.getElementById('fdate1').value = u.fdate1 || '';
+                document.getElementById('course2').value = u.course2 || '';
+                document.getElementById('ins2').value = u.ins2 || '';
+                document.getElementById('fdate2').value = u.fdate2 || '';
+                document.getElementById('course3').value = u.course3 || '';
+                document.getElementById('ins3').value = u.ins3 || '';
+                document.getElementById('fdate3').value = u.fdate3 || '';
+            });
+
+        document.getElementById('submit').addEventListener('click', () => {
+            fetch('/api/updateProfile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    firstname: document.getElementById('firstnameInput').value,
+                    lastname: document.getElementById('lastnameInput').value,
+                    mobile: document.getElementById('mobileNoInput').value,
+                    birthdate: document.getElementById('birthdateInput').value,
+                    address1: document.getElementById('address1Input').value,
+                    address2: document.getElementById('address2Input').value,
+                    city: document.getElementById('cityInput').value,
+                    state: document.getElementById('stateInput').value,
+                    postcode: document.getElementById('postcodeInput').value,
+                    j1: document.getElementById('j1').value,
+                    cname1: document.getElementById('cname1').value,
+                    sdate1: document.getElementById('sdate1').value,
+                    edate1: document.getElementById('edate1').value,
+                    j2: document.getElementById('j2').value,
+                    cname2: document.getElementById('cname2').value,
+                    sdate2: document.getElementById('sdate2').value,
+                    edate2: document.getElementById('edate2').value,
+                    j3: document.getElementById('j3').value,
+                    cname3: document.getElementById('cname3').value,
+                    sdate3: document.getElementById('sdate3').value,
+                    edate3: document.getElementById('edate3').value,
+                    course1: document.getElementById('course1').value,
+                    ins1: document.getElementById('ins1').value,
+                    fdate1: document.getElementById('fdate1').value,
+                    course2: document.getElementById('course2').value,
+                    ins2: document.getElementById('ins2').value,
+                    fdate2: document.getElementById('fdate2').value,
+                    course3: document.getElementById('course3').value,
+                    ins3: document.getElementById('ins3').value,
+                    fdate3: document.getElementById('fdate3').value,
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Profile updated successfully!');
+                    } else {
+                        alert(data.error);
+                    }
+                });
+        });
+
+        document.getElementById('logoutBtn') && document.getElementById('logoutBtn').addEventListener('click', () => {
+            fetch('/api/logout', {
+                method: 'POST'
+            })
+                .then(() => window.location.href = 'index.html');
+        });
+
+    </script>
+</body>
+
+</html>

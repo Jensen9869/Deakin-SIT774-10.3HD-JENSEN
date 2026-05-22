@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job map finder</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="record_style.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <nav class="navbar navbar-dark top-nav">
+            <div class="container-fluid">
+                <a class="navbar-brand flex-shrink-0" href="index.html">
+                    <img src="logo.png" alt="logo image" width="60" class="rounded">
+                </a>
+                <div class="nav-tagline  d-none d-md-flex">
+                    <span class="nav-title">JobMap</span>
+                    <span class="nav-sub">Find your next opportunity in Melbourne</span>
+                </div>
+
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-light"
+                        onclick="window.location.href='index.html'">Map</button>
+                    <button type="button" class="btn btn-sm btn-outline-info"
+                        onclick="window.location.href='profile.html'">Profile</button>
+                    <button type="button" class="btn btn-sm btn-warning">History</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="logoutbtn">Log Out</button>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <div class="container">
+        <div class="row justify-centent-center">
+            <div class="col-12 col-md-10 mt-3">
+                <h1>Application History</h1>
+                <div class="table-his mt-3">
+                    <table class="table table-bordered table-hover align-middle" id="appTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>Location</th>
+                                <th>Pay</th>
+                                <th>Applied At</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <div class="container-fluid p-2 bg-dark text-white text-center">
+            <p class="mb-0">&copy; 2026 Jensen | SIT774-10.3HD</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        fetch('/api/session')
+            .then(res => res.json())
+            .then(data => {
+                if (!data.loggedIn) {
+                    window.location.href = 'index.html';
+                }
+            });
+
+        document.getElementById('logoutbtn').onclick = () => {
+            fetch('/api/logout', {
+                method: 'POST',
+            })
+                .then(() => window.location.href = 'index.html');
+        };
+
+        fetch('/api/application')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('appTableBody');
+
+                if (!data.success || data.applications.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No applications yet.</td></tr>';
+                    return;
+                }
+
+                const histroy = data.applications;
+
+                tbody.innerHTML = histroy.map((a, i) => `
+                    <tr>
+                        <td>${i+1}</td>
+                        <td><strong>${a.title}</strong></td>
+                        <td>${a.company}</td>
+                        <td>${a.location}</td>
+                        <td>${a.pay}</td>
+                        <td>${a.applied_at}</td>
+                        <td>${a.status}</td>
+                    </tr>
+                `).join('');
+            })
+            .catch(() => {
+                document.getElementById('appTableBody').innerHTML =
+                    '<tr><td colspan="7" class="text-center text-danger py-4">Failed to load applications.</td></tr>';
+            })
+
+
+
+    </script>
+</body>

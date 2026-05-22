@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job map finder</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="index_style.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <nav class="navbar navbar-dark top-nav">
+            <div class="container-fluid">
+                <a class="navbar-brand flex-shrink-0" href="index.html">
+                    <img src="logo.png" alt="logo image" width="60" class="rounded">
+                </a>
+                <div class="nav-tagline  d-none d-md-flex">
+                    <span class="nav-title">JobMap</span>
+                    <span class="nav-sub">Find your next opportunity in Melbourne</span>
+                </div>
+
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-warning d-none" id="historybtn"
+                        onclick="window.location.href='record.html'">History</button>
+
+                    <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal"
+                        data-bs-target="#signup" id="signupbtn">Sign up</button>
+
+                    <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal"
+                        data-bs-target="#login" id="loginbtn">Login</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="d-flex d-md-none mobile-search-bar gap-2 p-2">
+            <input type="text" class="form-control form-control-sm" id="mob-searchtext" placeholder="What">
+            <select class="form-select form-select-sm" id="mob-class">
+                <option value="All">All Class</option>
+                <option value="Accounting">Accounting</option>
+                <option value="Banking">Banking</option>
+                <option value="Construction">Construction</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Manufacturing">Manufacturing</option>
+                <option value="Sales">Sales</option>
+            </select>
+            <select class="form-select form-select-sm" id="mob-work">
+                <option value="allwork">All Type</option>
+                <option value="fulltime">Full time</option>
+                <option value="parttime">Part time</option>
+                <option value="contract">Contract</option>
+                <option value="casual">Casual</option>
+            </select>
+            <button class="btn btn-sm btn-danger flex-shrink-0" onclick="mobileFilter()">Search</button>
+        </div>
+
+        <div class="row g-0">
+            <div class="col-2 d-none d-md-flex flex-column">
+                <div class="container">
+                    <h2>Search</h2>
+                    <div class="mt-3">
+                        <label class="form-label">What</label>
+                        <input type="text" class="form-control" id="searchtext">
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">Classification</label>
+                        <select class="form-select" id="Classification">
+                            <option value="All" selected>All Class</option>
+                            <option value="Accounting">Accounting</option>
+                            <option value="Banking">Banking</option>
+                            <option value="Construction">Construction</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Manufacturing">Manufacturing</option>
+                            <option value="Sales">Sales</option>
+                        </select>
+                    </div>
+                    <!-- <div class="mt-3">
+                        <label class="form-label">Where</label>
+                        <input type="text" class="form-control" id="where" placeholder="Melbourne CBD">
+                    </div> -->
+                    <div class="mt-3">
+                        <label class="form-label">Work Type</label>
+                        <select class="form-select" id="worktype">
+                            <option value="allwork" selected>All Type</option>
+                            <option value="fulltime">Full time</option>
+                            <option value="parttime">Part time</option>
+                            <option value="contract">Contract</option>
+                            <option value="casual">Casual</option>
+                        </select>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">Pay</label>
+                        <select class="form-select" id="pay">
+                            <option value="allpay" selected>All Range</option>
+                            <option value="under60">Under $60k</option>
+                            <option value="60to90">$60k - $90k</option>
+                            <option value="90to120">$90k - $120k</option>
+                            <option value="120up">$120k+</option>
+                        </select>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">Listed Date</label>
+                        <select class="form-select" id="date">
+                            <option value="alldate" selected>All Date</option>
+                            <option value="last7d">Last 7 days</option>
+                            <option value="last14d">Last 14 days</option>
+                            <option value="last30d">Last 30 days</option>
+                        </select>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-outline-danger btn-search" onclick="filter()">Search</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8 col-12">
+                <div id="map"></div>
+            </div>
+            <div class="col-2 d-none d-md-flex flex-column">
+                <div class="container">
+                    <div class="right-header">
+                        <h2>Job Details</h2>
+                        <div class="mt-3">
+                            <label class="form-label">Job Title</label>
+                            <input type="text" class="form-control" id="jobtitle" readonly>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label">Company</label>
+                            <input type="text" class="form-control" id="company" readonly>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control" id="location" readonly>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label">Distance</label>
+                            <input type="text" class="form-control" id="distance" readonly placeholder="Login first">
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label">Work Type</label>
+                            <input type="text" class="form-control" id="outworkType" readonly>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label">Paying</label>
+                            <input type="text" class="form-control" id="paying" readonly>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label">Review</label>
+                            <input type="text" class="form-control" id="review" readonly>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label">Comment</label>
+                            <textarea class="form-control" id="comment" rows="14" readonly></textarea>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-outline-danger btn-apply" onclick="applyJob()">Quick Apply</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="container-fluid p-2 bg-dark text-white text-center">
+                <p class="mb-0"> &copy; 2026 Jensen | SIT774-10.3HD</p>
+            </div>
+        </footer>
+    </div>
+
+
+    <div class="mobile-bottom-sheet d-md-none" id="mobileSheet">
+        <div class="sheet-handle" onclick="closeSheet()"></div>
+        <div class="p-3">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h6 class="fw-bold mb-0" id="mob-jobtitle">Select a job</h6>
+                <button type="button" class="btn-close" onclick="closeSheet()" aria-label="Close"></button>
+            </div>
+            <div class="mb-2"><span class="sheet-label">Company</span>
+                <div id="mob-company" class="sheet-value"></div>
+            </div>
+            <div class="mb-2"><span class="sheet-label">Location</span>
+                <div id="mob-location" class="sheet-value"></div>
+            </div>
+            <div class="mb-2"><span class="sheet-label">Distance</span>
+                <div id="mob-distance" class="sheet-value">—</div>
+            </div>
+            <div class="mb-2"><span class="sheet-label">Work Type</span>
+                <div id="mob-outworkType" class="sheet-value">—</div>
+            </div>
+            <div class="mb-2"><span class="sheet-label">Pay</span>
+                <div id="mob-pay" class="sheet-value"></div>
+            </div>
+            <div class="mb-2"><span class="sheet-label">Rating</span>
+                <div id="mob-rating" class="sheet-value"></div>
+            </div>
+            <div class="mb-2"><span class="sheet-label">Comments</span>
+                <div id="mob-comment" class="sheet-value sheet-comment"></div>
+            </div>
+            <button class="btn btn-danger w-100 mt-2" onclick="applyJob()">Quick Apply</button>
+        </div>
+    </div>
+
+
+
+    <div class="modal fade" id="login" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header text-bg-success">
+                    <h5 class="modal-title">Login</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="loginEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="loginEmail" placeholder="name@example.com.au">
+                        <p id="checkloginEmail" class="text-danger"></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="loginPass" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="loginPass">
+                        <p id="checkloginPass" class="text-danger"></p>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-warning" id="loginSubmit">Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="signup" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header text-bg-info">
+                    <h5 class="modal-title">Sign up</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="signupEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="signupEmail" placeholder="name@example.com.au">
+                        <p id="checksignupEmail" class="text-danger"></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="signupPass" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="signupPass">
+                        <p id="checksignupPass" class="text-danger"></p>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-warning" id="signupSubmit">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.min.js"></script>
+
+    <script>
+        const jobMap = L.map('map').setView([-37.8136, 144.9631], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(jobMap);
+
+        let markers = [];
+        let homemarker = null;
+        let homecoor = null;
+
+        function closeSheet() {
+            document.getElementById('mobileSheet').classList.remove('open');
+        }
+
+        function showDistance(jobLat, jobLng) {
+            const distField = document.getElementById('distance');
+            const mobDist = document.getElementById('mob-distance');
+
+            if (!homecoor) {
+                // distField.value = 'No home address saved';
+                // mobDist.textContent = 'No home address saved';
+                return;
+            }
+
+            fetch(`https://router.project-osrm.org/route/v1/driving/${homecoor.lng},${homecoor.lat};${jobLng},${jobLat}?overview=false`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.routes && data.routes.length > 0) {
+                        const km = (data.routes[0].distance / 1000).toFixed(1);
+                        const mins = Math.round(data.routes[0].duration / 60);
+                        const text = `${km} km · ~${mins} min drive`;
+                        distField.value = text;
+                        mobDist.textContent = text;
+                    } else {
+                        distField.value = 'Route not found';
+                        mobDist.textContent = 'Route not found';
+                    }
+                })
+                .catch(() => {
+                    distField.value = 'Distance unavailable';
+                    mobDist.textContent = 'Distance unavailable';
+                });
+        }
+
+        function loadJobs(queryString = '', keyword = '') {
+            const kw = keyword || document.getElementById('searchtext').value.trim().toLowerCase();
+            fetch('/api/jobs' + queryString)
+                .then(res => res.json())
+                .then(jobs => {
+                    markers.forEach(m => jobMap.removeLayer(m));
+                    markers = [];
+
+                    let jb = jobs;
+                    if (kw) {
+                        jb = jobs.filter(job =>
+                            job.title.toLowerCase().includes(kw) ||
+                            job.company.toLowerCase().includes(kw) ||
+                            job.workType.toLowerCase().includes(kw)
+                        );
+                    }
+
+                    jb.forEach(job => {
+                        const m = L.marker([job.lat, job.lng])
+                            .addTo(jobMap)
+                            .bindTooltip(`<b>${job.title}</b><br>${job.company}`)
+                            .on('click', () => showJob(job));
+                        markers.push(m);
+                    });
+                })
+                .catch(err => console.error('Failed to load jobs: ', err));
+        }
+
+        let currentJobID = null;
+
+        function showJob(job) {
+            function formatWorkType(wt) {
+                const map = {
+                    'fulltime': 'Full Time',
+                    'parttime': 'Part Time',
+                    'contract': 'Contract',
+                    'casual': 'Casual'
+                };
+                return map[wt] || wt;
+            }
+            currentJobID = job.id;
+            document.getElementById('jobtitle').value = job.title;
+            document.getElementById('company').value = job.company;
+            document.getElementById('location').value = job.location;
+            document.getElementById('paying').value = job.pay;
+            document.getElementById('review').value = job.rating;
+            document.getElementById('outworkType').value = formatWorkType(job.workType);
+
+            document.getElementById('mob-jobtitle').textContent = job.title;
+            document.getElementById('mob-company').textContent = job.company;
+            document.getElementById('mob-location').textContent = job.location;
+            document.getElementById('mob-pay').textContent = job.pay;
+            document.getElementById('mob-rating').textContent = job.rating;
+            document.getElementById('mob-outworkType').value = formatWorkType(job.workType);
+
+            document.getElementById('mobileSheet').classList.add('open');
+
+            const comment = job.comments ? JSON.parse(job.comments) : [];
+            if (comment.length > 0) {
+                document.getElementById('comment').value =
+                    comment.map(c => `${c.author} : ${c.text}`).join('\n\n');
+                document.getElementById('mob-comment').textContent =
+                    comment.map(c => `${c.author} : ${c.text}`).join('\n\n');
+            } else {
+                document.getElementById('comment').value = 'No comments yet.';
+                document.getElementById('mob-comment').textContent = 'No comments yet.';
+            }
+
+
+            showDistance(job.lat, job.lng);
+        }
+
+        function filter() {
+            const cls = document.getElementById('Classification').value;
+            const wtype = document.getElementById('worktype').value;
+            const pay = document.getElementById('pay').value;
+            const date = document.getElementById('date').value;
+
+            const params = new URLSearchParams();
+            if (cls && cls !== 'All') params.append('classification', cls);
+            if (wtype && wtype !== 'All') params.append('workType', wtype);
+            if (pay && pay !== 'All') params.append('payRange', pay);
+            if (date && date !== 'All') params.append('date', date);
+
+            loadJobs('?' + params.toString());
+        }
+
+        function mobileFilter() {
+            const keyword = document.getElementById('mob-searchtext').value.trim().toLowerCase();
+            const cls = document.getElementById('mob-class').value;
+            const wtype = document.getElementById('mob-work').value;
+
+            const params = new URLSearchParams();
+            if (cls !== 'All') params.append('classification', cls);
+            if (wtype !== 'allwork') params.append('workType', wtype);
+
+            loadJobs('?' + params.toString(), keyword);
+        }
+
+
+
+        loadJobs();
+
+        fetch('/api/session')
+            .then(res => res.json())
+            .then(data => {
+                const signupbtn = document.getElementById("signupbtn");
+                const loginbtn = document.getElementById("loginbtn");
+
+                if (data.loggedIn) {
+                    document.getElementById('historybtn').classList.remove('d-none');
+
+                    signupbtn.textContent = 'Profile';
+                    signupbtn.removeAttribute('data-bs-toggle');
+                    signupbtn.removeAttribute('data-bs-target');
+                    signupbtn.onclick = () => window.location.href = 'profile.html';
+
+                    loginbtn.textContent = "Logout";
+                    loginbtn.removeAttribute('data-bs-toggle');
+                    loginbtn.removeAttribute('data-bs-target');
+                    loginbtn.onclick = () => {
+                        fetch('/api/logout', {
+                            method: 'POST'
+                        })
+                            .then(() => location.reload());
+                    };
+                }
+            });
+
+        const loginbutton = document.getElementById("loginSubmit");
+        const signupbutton = document.getElementById("signupSubmit");
+
+
+        const loginEmail = document.getElementById("loginEmail");
+        const checkloginEmail = document.getElementById("checkloginEmail");
+        const loginPass = document.getElementById("loginPass");
+        const checkloginPass = document.getElementById("checkloginPass");
+
+        const signupEmail = document.getElementById("signupEmail");
+        const checksignupEmail = document.getElementById("checksignupEmail");
+        const signupPass = document.getElementById("signupPass");
+        const checksignupPass = document.getElementById("checksignupPass");
+
+
+        loginbutton.addEventListener("click", () => {
+            let valid = true;
+            if (!loginEmail.value) {
+                checkloginEmail.innerHTML = "Please enter your email";
+                valid = false;
+            } else {
+                checkloginEmail.innerHTML = " ";
+            }
+
+            if (!loginPass.value) {
+                checkloginPass.innerHTML = "Please enter your password";
+                valid = false;
+            } else {
+                checkloginPass.innerHTML = " ";
+            }
+
+            if (valid) {
+                fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: loginEmail.value,
+                        password: loginPass.value
+                    })
+                })
+
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.message) {
+                            alert("Login successfully");
+                            bootstrap.Modal.getInstance(document.getElementById("login")).hide();
+                            location.reload();
+                        } else {
+                            alert(data.error);
+                        }
+                    })
+            }
+        });
+
+        signupbutton.addEventListener("click", () => {
+            let valid = true;
+            if (!signupEmail.value) {
+                checksignupEmail.innerHTML = "Please enter your email";
+                valid = false;
+            } else {
+                checksignupEmail.innerHTML = " ";
+            }
+
+            if (!signupPass.value) {
+                checksignupPass.innerHTML = "Please enter your password";
+                valid = false;
+            } else {
+                checksignupPass.innerHTML = " ";
+            }
+
+            if (valid) {
+                fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: signupEmail.value,
+                        password: signupPass.value
+                    })
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.message) {
+                            alert('Registered successfully')
+                            bootstrap.Modal.getInstance(document.getElementById('signup')).hide();
+                            location.reload();
+                        } else {
+                            alert(data.error);
+                        }
+                    });
+            }
+        });
+
+        fetch('/api/geocode')
+            .then(res => {
+                if (!res.ok) return null;
+                return res.json();
+            })
+            .then(data => {
+                if (!data || !data.success) return;
+                homecoor = { lat: data.lat, lng: data.lng };
+
+                const homeIcon = L.AwesomeMarkers.icon({
+                    icon: 'home',
+                    prefix: 'fa',
+                    markerColor: 'red'
+                });
+
+                homemarker = L.marker([data.lat, data.lng], { icon: homeIcon })
+                    .addTo(jobMap)
+                    .bindTooltip('Your home address');
+            })
+
+        function applyJob() {
+            const title = document.getElementById('jobtitle').value;
+            if (!title) {
+                return alert('Please select a job');
+            }
+
+            fetch('/api/apply', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ job_id: currentJobID })
+            })
+
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Application submitted!');
+                    } else {
+                        alert(data.error);
+                    }
+                });
+        }
+
+    </script>
+</body>
